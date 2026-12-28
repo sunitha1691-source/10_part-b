@@ -1,0 +1,159 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IT 402 Treasure Hunt</title>
+<meta name="claude:search" content="A treasure hunt quiz game for Class 10 Information Technology (code 402) Part B. Students sail through 15 chapter islands, answer 100 multiple-choice questions with no timer, then see answers with explanations. Lavender theme.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8e0f7;--card:#fbf9ff;--ink:#231447;--deep:#4a2a91;--line:#b7a4e3;--gold:#f4c542;--ok:#0b5d33;--no:#9b1236;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:800 14px/1.6 Nunito,Verdana,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}h1{font-size:28px;font-weight:900;margin:8px 0;color:var(--deep)}h2{font-size:18px;margin:0 0 8px;color:var(--deep)}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+button,input{font:inherit;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
+button{cursor:pointer}button:hover{border-color:var(--deep)}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--deep);border-color:var(--deep);color:#fff}input{width:100%;margin:4px 0 12px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.isle{text-align:left;border-radius:40px 14px 40px 14px;min-height:96px}.isle.done{background:#fff1c2;border-color:#8a6500}
+.opt{display:block;width:100%;text-align:left;margin:8px 0}.opt.sel{background:var(--deep);color:#fff;border-color:var(--deep)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.dot{width:36px;height:36px;padding:0;border-radius:50%}.dot.a{background:var(--gold)}.dot.c{outline:3px solid var(--deep)}
+.tag{display:inline-block;background:#ded1fa;border-radius:8px;padding:0 8px}.ok{color:var(--ok)}.no{color:var(--no)}
+progress{width:100%;accent-color:var(--deep)}
+</style></head><body><main id="app"></main><script>
+// each row: question | correct | wrong | wrong | wrong | explanation | tag (S = shortcut, C = CBSE sample paper topic)
+const D=[
+["Styles in Writer","Writer",`Which is NOT a style category in Writer?|Chart style|Frame style|List style|Table style|The six categories are Page, Paragraph, Character, Frame, List and Table.
+Which key opens or closes the Styles list?|F11|F5|F7|F2|F11 opens Styles. F5 is Navigator and F7 is spelling.|S
+Which tool applies one style quickly to many places?|Fill Format|Clone Sheet|AutoCorrect|Navigator|Pick a style, click Fill Format, then click each target. Press Esc to stop.|C
+After changing a heading's font, which option applies the change to its style?|Update Selected Style|New Style from Selection|Load Styles|Edit Index|Update Selected Style redefines the current style, and all text using it changes.|C
+To colour only one word without affecting its paragraph, use a|Character style|Paragraph style|Page style|List style|Character styles act on selected letters or words only.
+Which style category controls margins, header and footer?|Page|Paragraph|Frame|Character|Page styles define the layout of the whole page.
+To bring styles from another document into the current one, choose|Load Styles|Fill Format|Update Style|Insert Fields|Load Styles from Template or File imports them.`],
+["Images and drawing","Writer",`Which method keeps only the path of a picture in the document?|Inserting as a link|Embedding|Copy and paste|Cropping|A linked image is not stored inside the file, so the file stays small.
+Which operation removes unwanted outer parts of a picture?|Crop|Resize|Anchor|Wrap|Crop trims edges. Resize changes the whole picture's size.
+Which key is held while clicking to select several drawing objects?|Shift|Alt|Tab|Esc|Shift+click adds objects to the selection, ready for grouping.|S
+Which is NOT an anchoring option for an image in Writer?|To Column|To Page|To Paragraph|As Character|Anchors include To Page, To Paragraph, To Character and As Character.
+Which setting lets text flow around both sides of an image?|Parallel wrap|Wrap None|Anchor to page|Bring to Front|Parallel wraps text on both sides. None keeps text only above and below.
+To place one overlapping object above all others, use|Bring to Front|Send to Back|Align Top|Group|Arrangement options control the stacking order.|C`],
+["Advanced Writer","Writer",`A Table of Contents is built automatically from|Heading styles|Bold text|Page numbers|Comments|Only paragraphs with heading styles or outline levels are picked up.|C
+Headings changed after making a ToC. What should you do?|Update Index|Retype the ToC|Load Styles|Compare Document|Right-click the ToC and choose Update Index.
+The file extension of a Writer template is|.ott|.odt|.ots|.odb|ott is a text template, ots a spreadsheet template and odt a document.
+Which shortcut opens the Templates dialog?|Ctrl+Shift+N|Ctrl+N|Ctrl+Alt+N|Ctrl+T|Ctrl+N makes a blank document. Ctrl+Shift+N opens Templates.|C
+Which menu path lets you accept or reject tracked changes?|Edit > Track Changes > Manage|Tools > Macros|View > Styles|Insert > Comment|Manage lists every change with Accept and Reject buttons.|C
+The shortcut to insert a comment is|Ctrl+Alt+C|Ctrl+C|Ctrl+Shift+V|Ctrl+M|Ctrl+Alt+C adds a comment. Ctrl+C only copies.|S
+To find differences between an original and an edited copy without tracked changes, use|Compare Document|Fill Format|Update Index|Save As|Edit > Track Changes > Compare Document marks the differences.`],
+["Scenarios and Goal Seek","Calc",`Which tool combines data from several sheets into one summary?|Consolidate|Subtotals|Scenarios|Goal Seek|Data > Consolidate applies a function such as Sum across ranges.
+For Consolidate results to change when source data changes, tick|Link to source data|Row labels|Column labels|Share|The link option keeps the summary connected to the sources.|C
+Subtotals are found in which menu?|Data|Insert|Format|Sheet|Data > Subtotals groups rows and totals each group.
+Which tool saves named sets of input values that you can switch between?|Scenarios|Goal Seek|Macro|Filter|Tools > Scenarios stores alternatives for what-if analysis.
+Goal Seek finds|the input needed to get a desired result|the total of each group|duplicate records|a saved set of inputs|It works backwards from the target output.|C
+Which is NOT asked for in the Goal Seek dialog?|Scenario name|Formula cell|Target value|Variable cell|Goal Seek needs the formula cell, target value and variable cell.
+For several changing variables with constraints, use|Solver|Goal Seek|Subtotals|Consolidate|Solver handles more complex problems than Goal Seek.`],
+["Macros","Calc",`A macro is|a saved set of instructions run as one|a type of chart|a shared sheet|a cell style|Macros automate repeated tasks.|C
+Which must be enabled to record macros?|Enable macro recording under Advanced options|Track Changes|Share Spreadsheet|AutoInput|Tools > Options > LibreOffice > Advanced.
+Which is a valid macro name?|Total_Marks|2Total|Total Marks|Total-Marks|Names start with a letter and cannot contain spaces or hyphens.
+The default library that opens automatically in Basic is|Standard|Module1|Gimmicks|Default|Libraries hold modules, and modules hold macros. Standard is always loaded.
+A macro that returns a value to a cell is written as a|Function|Sub|Module|Dialog|A Function returns a value and can be used like =SUM().
+Values passed to a macro when it is called are|arguments|styles|modules|filters|Arguments let one macro work on different values.`],
+["Linking data","Calc",`Which refers to cell A1 of a sheet named Sales?|=$Sales.A1|=Sales!A1|=Sales:A1|=A1.Sales|Calc uses a dot between sheet name and cell.
+A reference to a cell in another file is called|an external reference|a relative style|a scenario|a subtotal|It stores the file path, sheet name and cell.|C
+The shortcut to open the Hyperlink dialog is|Ctrl+K|Ctrl+H|Ctrl+L|Ctrl+J|Ctrl+K inserts a hyperlink. Ctrl+H is Find and Replace.|S
+A link stored in relation to the current file's folder is|relative|absolute|external|shared|A relative link still works when the whole folder is moved.|C
+To bring a table from a web page into Calc, use|Link to External Data|Consolidate|Record Macro|Merge Cells|Sheet > Link to External Data imports and can refresh it.|C
+Which shortcut shows the Data Sources window?|Ctrl+Shift+F4|Ctrl+F4|F11|Ctrl+Shift+N|View > Data Sources shows registered databases.|S`],
+["Share and review","Calc",`Which menu is used to share a spreadsheet?|Tools|File|Data|View|Tools > Share Spreadsheet turns on sharing.
+How can you tell a spreadsheet is in shared mode?|(shared) appears in the title bar|Cells turn red|The file becomes .ots|A lock icon fills A1|The word disappears when shared mode is disabled.|C
+Which feature is unavailable while a spreadsheet is shared?|Record changes|Typing data|Saving|Entering formulas|Shared mode and change recording cannot be used together.
+When two users change the same cell and save, Calc|asks to resolve the conflict|deletes the cell|closes the file|keeps both values in one cell|The second user chooses Keep Mine or Keep Other.
+Which combines changes from copies edited by different reviewers?|Merge Document|Consolidate|Group|Subtotals|Edit > Track Changes > Merge Document.|C
+In a recorded sheet, a changed cell is shown with|a coloured border|a strikethrough row|a hidden column|a new sheet|Borders mark changed cells, and hovering shows details.`],
+["DBMS concepts","Base",`Processed, meaningful data is called|information|a field|a record|a key|Data are raw facts. Processing gives information.
+A row of a table is a|record (tuple)|field|attribute|domain|Rows are records and columns are fields.
+A column of a relation is also called an|attribute|tuple|entity set|index|Attribute = field = column.
+Which data model has a tree structure with one parent per child?|Hierarchical|Network|Relational|Object|Network allows many parents. Relational uses tables.
+The data model that stores data in tables is|Relational|Hierarchical|Network|Flat tree|LibreOffice Base follows the relational model.|C
+A key made of two or more fields is a|composite key|foreign key|candidate field|default key|Used when no single field is unique.|C`],
+["Starting with Base","Base",`The extension of a LibreOffice Base database is|.odb|.odt|.ods|.odp|odb = OpenDocument database.
+Which data type suits a mobile number that is never calculated?|Text|Integer|Decimal|Boolean|Numbers not used in arithmetic are best stored as text.
+Which data type stores only Yes or No?|Boolean|Memo|Date|Char|A Boolean field has two states.
+A primary key must be|unique and not empty|repeated|always text|optional in every record|It identifies each record exactly.
+Which view is used to define field names and types yourself?|Design View|Data View|Form View|Print Preview|Design View controls the table structure.
+CHAR(10) holding the word CAT uses how many character positions?|10|3|4|7|CHAR has fixed length and pads with spaces. VARCHAR stores only what is needed.`],
+["Multiple tables","Base",`A field referring to the primary key of another table is a|foreign key|composite key|super field|alternate key|Foreign keys link tables.|C
+One student has one Aadhaar record. This relationship is|one-to-one|one-to-many|many-to-many|many-to-one|Each side matches exactly one record.
+Students take many courses and each course has many students. This is|many-to-many|one-to-one|one-to-many|none|It is implemented using a third linking table.|C
+Referential integrity ensures that|every foreign key matches an existing primary key|all fields are text|tables are sorted|queries run faster|It prevents orphan records.|C
+With Update Cascade, changing a primary key value will|change matching foreign keys too|delete related rows|set them to NULL|block the change|The change flows to related records.|C
+Which menu opens the relationship window?|Tools > Relationships|Insert > Link|View > Tables|Edit > Keys|Drag one field onto the other to link them.`],
+["Queries","Base",`A query is used to|retrieve records that meet criteria|design page layout|record macros|share a sheet|Queries fetch selected data.
+Which criterion finds names starting with A in Design View?|LIKE 'A*'|= 'A'|LIKE '*A'|> 'A'|* stands for any number of characters.
+Which wildcard stands for exactly one character in Design View?|?|*|#|&|? matches one character and * matches many.
+Which key runs a query in Query Design?|F5|F1|F9|F12|F5 executes the query.|S
+To show marks from 60 to 80 inclusive, use|BETWEEN 60 AND 80|60 OR 80|> 60|IN (60, 80)|BETWEEN includes both end values.
+Which calculated field gives the total cost?|"Qty" * "Price"|SUM Qty Price|Qty x Price|"Qty" & "Price"|Use * to multiply fields in a query.`],
+["Forms and reports","Base",`A form is mainly used to|enter and view data easily|store data permanently in place of a table|define keys|compare documents|Data entered in a form is stored in tables.|C
+Which database object is best for a printed, grouped summary?|Report|Form|Table|Relationship|Reports present data for printing.
+Which button in the form navigation bar adds data?|New Record|Undo|Sort|Filter|It opens a blank record.
+Which key moves to the next field while entering form data?|Tab|Esc|F11|Home|Tab moves forward and Shift+Tab moves back.|S
+To change the text beside a text box, edit the|label field's Label property|table name|primary key|query criteria|Open the form in Edit mode and change the label properties.
+A report gets its data from|tables or queries|forms only|macros|templates|Report Wizard asks for a table or query.`],
+["Health and safety","Safety",`Which is a physical hazard at the workplace?|Slippery floor|Job stress|Long working hours|Conflict|Slips, trips and falls are physical hazards.
+The first step in managing a hazard is to|identify it|ignore it|insure it|report after injury|You must find a hazard before controlling it.
+Which extinguisher agent is safe for electrical fires?|Carbon dioxide|Water|Foam|Wet cloth|Water and foam conduct electricity.
+A health and safety policy mainly aims to|protect workers and prevent accidents|increase working hours|cut salaries|replace training|It states duties and procedures.
+Loose cables across a walkway can cause|trip and fall|eye strain|air pollution|data loss only|Route and cover cables.
+Which is a source of fire hazard?|Overloaded sockets|Ergonomic chair|Indoor plants|Monitor filter|Overloading causes heating and short circuits.
+Heavy objects should be lifted by bending the|knees, keeping the back straight|back, keeping knees straight|neck|wrists|This protects the spine.
+Which is a sign of stress at work?|Irritability and poor concentration|Better sleep|Improved memory|Calmness|Stress affects mood, sleep and focus.
+Blocking an emergency exit is|a safety violation|good space use|allowed at night|part of ergonomics|Exits must always stay clear.`],
+["Workplace quality","Safety",`Ergonomics is about|fitting the workplace to the worker|testing water|fire drills|data entry speed|It reduces strain and injury.
+The top of the monitor should be|at or slightly below eye level|far above the head|at knee level|tilted to the floor|This keeps the neck straight.|C
+To reduce eye strain, a good habit is to|take regular breaks and look far away|raise brightness to maximum|sit closer|stop blinking|Short breaks relax the eye muscles.
+OOS stands for|Occupational Overuse Syndrome|Office Operating System|Online Office Safety|Occupational Oxygen Supply|It comes from repeated movements.
+While typing, the wrists should be|straight and relaxed|bent sharply up|pressed on the desk edge|twisted outward|Neutral wrists reduce strain.
+Where should a laptop user place the screen for long work?|Raised to eye level with a separate keyboard|On the lap|On a bed|Below the table|This prevents neck and back strain.
+Indoor air quality is improved by|proper ventilation|sealing all windows|more printers|dim lights|Fresh air removes pollutants.
+Safe drinking water at work needs|regular testing and clean containers|open buckets|no checks|long storage|Monitoring prevents water-borne illness.`],
+["Accidents and emergencies","Safety",`An employee gets hurt. The correct order is|attend to the person, inform the supervisor, assist the supervisor|inform family, leave, report later|finish work, then help|take photos, then wait|This is the handling sequence in your syllabus.|C
+A planned practice of leaving a building safely is an|evacuation drill|audit|induction|inspection|Drills prepare people for real emergencies.|C
+During a fire evacuation you should|use the stairs|use the lift|collect all belongings|hide under a desk|Lifts may fail or fill with smoke.
+A person is receiving an electric shock. First,|switch off the power|pull them by the hand|pour water|wait|If you cannot switch off, separate them with dry non-conductive material.|C
+Which is safe to push a live wire away?|Dry wooden stick|Metal rod|Wet cloth|Bare hand|Dry wood does not conduct electricity.|C
+While waiting for help to arrive, you should|act within your responsibility and follow company policy|move every injured person|give any medicine|leave the site|This avoids further injury.
+The three things a fire needs are|heat, fuel and oxygen|water, air and soil|smoke, ash and light|fuel, nitrogen and water|Removing any one puts out the fire.
+Goods falling from racks can be prevented by|stacking securely with heavy items low|stacking to the ceiling|heavy items on top|blocking the aisle|A stable stack does not topple.`]];
+const Q=[],I=D.map(([name,unit,text])=>({name,unit,q:text.split('\n').map(l=>{const p=l.split('|');Q.push({t:p[0],a:p[1],o:p.slice(1,5),e:p[5],g:p[6]});return Q.length-1})}));
+const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null;try{S=JSON.parse(localStorage.getItem('th402'))}catch(e){}
+const save=()=>{try{localStorage.setItem('th402',JSON.stringify(S))}catch(e){}};
+const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const done=i=>I[i].q.every(n=>n in S.ans),score=l=>l.filter(n=>S.ans[n]===Q[n].a).length;
+function show(h){$.innerHTML=h;scrollTo(0,0)}
+function start(){show(`<h1>🗺️ IT 402 Treasure Hunt</h1><div class="card"><p>15 islands, 100 questions, no timer. Collect every gem to open the treasure. Answers and explanations are revealed at the end.</p>
+<label>Student name<input id="nm" maxlength="40"></label><label>Class and section<input id="cl" maxlength="10"></label><button class="go" id="b">Set sail</button> <span id="m" class="no"></span></div>`);
+b.onclick=()=>{if(!nm.value.trim()){m.textContent='Please type your name to begin.';return}S={name:nm.value.trim(),cls:cl.value.trim(),ans:{},ord:Q.map(q=>shuf(q.o)),over:false};save();map()}}
+function map(){const n=Object.keys(S.ans).length,g=I.filter((x,i)=>done(i)).length;
+show(`<h1>Treasure map</h1><p>Captain ${esc(S.name)} ${esc(S.cls)} · 💎 ${g}/15 gems · ${n}/100 answered</p><progress max="100" value="${n}"></progress>
+<div class="map">${I.map((x,i)=>`<button class="isle ${done(i)?'done':''}" data-i="${i}">${done(i)?'💎':'🏝️'} ${x.name}<br>${x.unit} · ${x.q.filter(k=>k in S.ans).length}/${x.q.length}</button>`).join('')}</div>
+<div class="card row"><span>${n==100?'All gems found. The chest is ready!':'You can open the chest early to check what you have done.'}</span><button class="go" id="end">${S.over?'See my results':'Open the chest'}</button></div><button id="new">New player</button>`);
+$.querySelectorAll('.isle').forEach(e=>e.onclick=()=>S.over?result():play(+e.dataset.i,0));
+end.onclick=()=>{if(S.over||n==100||end.dataset.sure){S.over=true;save();result()}else{end.dataset.sure=1;end.textContent=`${100-n} unanswered. Tap again to finish`}};
+document.getElementById('new').onclick=e=>{if(e.target.dataset.sure){S=null;save();start()}else{e.target.dataset.sure=1;e.target.textContent='Tap again to erase this hunt'}}}
+let cur;
+function play(i,k){cur=[i,k];const x=I[i],n=x.q[k],q=Q[n];
+show(`<div class="row"><button id="back">Back to map</button><span>${x.name} · ${k+1} of ${x.q.length}</span></div><div class="card">${q.g?`<span class="tag">${q.g=='S'?'⌨️ Shortcut key':'⭐ CBSE sample paper topic'}</span>`:''}<h2>${esc(q.t)}</h2>
+${S.ord[n].map((o,j)=>`<button class="opt ${S.ans[n]===o?'sel':''}" aria-pressed="${S.ans[n]===o}" data-j="${j}">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}</div>
+<div class="row">${x.q.map((m,j)=>`<button class="dot ${m in S.ans?'a':''} ${j==k?'c':''}" data-k="${j}">${j+1}</button>`).join('')}</div>
+<div class="row card"><button id="prev" ${k?'':'disabled'}>Previous</button><button class="go" id="next">${k<x.q.length-1?'Next':'Finish island'}</button></div>`);
+back.onclick=map;prev.onclick=()=>play(i,k-1);next.onclick=()=>k<x.q.length-1?play(i,k+1):finish(i);
+$.querySelectorAll('.opt').forEach(e=>e.onclick=()=>{S.ans[n]=S.ord[n][e.dataset.j];save();play(i,k)});
+$.querySelectorAll('.dot').forEach(e=>e.onclick=()=>play(i,+e.dataset.k))}
+function finish(i){const x=I[i],miss=x.q.findIndex(n=>!(n in S.ans));
+show(`<div class="card"><h1>${miss<0?'💎 Gem collected!':'Gem still buried'}</h1><p>${miss<0?`You cleared ${x.name}.`:'Answer every question on this island to claim its gem.'}</p><button class="go" id="b">${miss<0?'Return to map':'Go to unanswered'}</button></div>`);
+b.onclick=()=>miss<0?map():play(i,miss)}
+function result(only){const t=score([...Q.keys()]),r=t>=95?'👑 Centum Captain':t>=80?'⚓ Master Navigator':t>=60?'🧭 Explorer':'🐚 Deckhand: revise and sail again';
+show(`<div class="card"><h1>${r}</h1><h2>${esc(S.name)} ${esc(S.cls)}: ${t} / 100</h2>${['Writer','Calc','Base','Safety'].map(u=>{const l=I.filter(x=>x.unit==u).flatMap(x=>x.q);return `<div>${u}: ${score(l)} / ${l.length}<progress max="${l.length}" value="${score(l)}"></progress></div>`}).join('')}
+<div class="row"><button id="f">${only?'Show all questions':'Show only wrong or skipped'}</button><button class="go" id="rt">Retry wrong ones</button><button id="nw">New player</button></div></div>
+${I.map(x=>{const l=x.q.filter(n=>!only||S.ans[n]!==Q[n].a);return l.length?`<h2>${x.name} (${score(x.q)}/${x.q.length})</h2>`+l.map(n=>{const q=Q[n],ok=S.ans[n]===q.a;return `<div class="card">${n+1}. ${esc(q.t)}<div class="${ok?'ok':'no'}">${ok?'✔':'✘'} Your answer: ${esc(S.ans[n]||'Not answered')}</div><div class="ok">Correct: ${esc(q.a)}</div><div>💡 ${esc(q.e)}</div></div>`}).join(''):''}).join('')}`);
+f.onclick=()=>result(!only);nw.onclick=()=>{S=null;save();start()};
+rt.onclick=()=>{Q.forEach((q,n)=>{if(S.ans[n]!==q.a){delete S.ans[n];S.ord[n]=shuf(q.o)}});S.over=false;save();map()}}
+S?(S.over?result():map()):start();
+</script></body></html>
